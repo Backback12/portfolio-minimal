@@ -86,7 +86,11 @@ const closeModal = (id: string) => `
 }
 
 .project-modal {
-  @apply backdrop:bg-black/60 backdrop:backdrop-blur-sm p-0 rounded-2xl border-2 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] w-[calc(100%-2rem)] max-w-3xl mx-auto top-1/2 -translate-y-1/2 m-0 bg-white outline-none;
+  @apply backdrop:bg-black/60 backdrop:backdrop-blur-sm p-0 rounded-2xl 
+  border-2 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] 
+  w-[calc(100%-2rem)] max-w-5xl mx-auto 
+  top-1/2 -translate-y-1/2 
+  m-0 bg-white outline-none;
 
   opacity: 0;
   transition: opacity 150ms ease;

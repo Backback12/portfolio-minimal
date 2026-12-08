@@ -1,46 +1,56 @@
 ---
 title: "Digital Clock"
-date: "2026-____"
+date: "2026"
 sortDate: "2027"
 order: 2
-image: "./kicad-pcb.png"
+image: "./act_off.png"
 
 ---
 import { Image } from 'astro:assets';
 import kicad_pcb from './kicad-pcb.png';
-import sch_display from './sch_display.png'
+import sch_display from './sch_display.png';
+import sch_clock from './sch_clock.png';
+import pcb_front from './pcb_front.png';
+import act_progress from './act_progress.png';
+import act_working from './act_working.png';
+import act_off from './act_off.png';
 
 
-<Image src={kicad_pcb} alt="CAD of PCB" class="mx-auto" />
+<Image src={act_off} alt="Actual PCB" class="mx-auto" />
+<Image src={kicad_pcb} alt="CAD of PCB" class="mx-auto max-w-[60%]" />
 
 # Digital Clock
-Attempting to make a fully discrete digial logic clock.
-Build with 14/16 DIP ICs and using a 32.768 kHz crystal oscillator to keep time.
 
-No microcontrollers, or firmware.
+Attempting to design a fully discrete digial logic clock.
+Built with 14/16 DIP ICs and using a 32.768 kHz crystal oscillator to keep time.
+No microcontrollers or firmware. Made with KiCad.
 
-Made with KiCad.
-
-
+<Image src={pcb_front} alt="PCB Front" class="mx-auto w-[80%]" />
 
 
-## Circuit
-*AS OF 2026-10-10 THIS STILL NEEDS TO BE TESTED AND VERIFIED*
-### 7 Segment Display
+
+
+
+
+
+
+# Circuit Design
+
+### 7-Segment Display
 Each display is powered by a **SN74LS247N** with a common annode 7 segment display with an array of resistors between each segment.
-<Image src={sch_display} alt="Display schematic for a single digit" class="mx-auto w-80" />
+<Image src={sch_display} alt="Display schematic for a single digit" class="mx-auto w-[60%]" />
 
 ### 1Hz Clock
 The clock was designed using a **CD4060BE** and a 32.768 crystal.
 The output only divided to 2Hz so an additional **CD4013BE** flip-flop was required to divide it into a 1Hz signal we can use for the clock.
 
-< Connor Insert image >
+<Image src={sch_clock} alt="Clock Schematic" class="mx-auto w-[40%]" />
 
 ### PWM
 PWM control was added to control the brightness of the 7 segment displays as well as the clock's colon LEDs. 
-It is designed using a **TLC555N** driving a **2N7000** transistor for the common cathode of all the LEDs.
-
-< Connor insert image >
+It is designed using a **TLC555N** driving a **2N7000** transistor for the common cathode of the LEDs.
+The **SN74LS247N** display drivers have a BI pin (Blanking Input) when pulled LOW it will turn off all the segments.
+We'll feed the PWM signal into these pins as well to control brightness.
 
 ### Counter Logic
 The counting circuit was designed using a **CD4518BE** BCD (Binary-Coded Decimal) counter. This means it goes from 0-9 and after 9 it resets back to 0.
@@ -48,3 +58,36 @@ Not all digits need to go from 0-9:
  * Seconds Tens digit -> Need to reset after 0-5
  * Minutes Tens digit -> Need to reset after 0-5
  * Hour (ones and tens digit) -> Need to reset after hours reach 0-23
+
+There are ICs that reset after numbers other than 9, but we can do everything with the BCD **BD4518BE** with some logic gates.
+
+Each BCD outputs Q_1, Q_2, Q_3, Q_4 signals. We can use logic gates to tailor a reset signal based on these
+#### Triggering a reset signal on 6:
+```
+Q_2 & Q_3 -> RESET
+```
+This is applied to dig2 and dig4 that reset on 6.
+
+#### Triggering a reset signal on 24:
+We need to detect when dig5 is '4' and dig6 is '2'
+```
+Dig5_Q3 & Dig6_Q2 -> RESET
+```
+Surprisingly, this is the only gate required to detect when dig5 and dig6 reach 24.
+
+# Results
+The clock completely works! With some improvements to be made.
+<Image src={act_progress} alt="Progress of PCB" class="mx-auto max-w-[60%]" />
+<Image src={act_working} alt="Working PCB" class="mx-auto max-w-[60%]" />
+
+## Future Improvements
+### 1. More accurate crystal
+Comparing to my CASIO wrist watch, this digital clock appears to drift about an estimated 1.5s per day. 
+This is a result of the crystal oscillator I picked out. The [datasheet](https://www.lcsc.com/datasheet/C100098.pdf) identifies it has a frequency tolerance of +-20ppm, which is an accuracy of 0.002%.
+This sounds really good until you count how many oscillations are required in a day. This rating gives at worst a **1.728s** drift every day. At least my findings are within the tolerance provided.
+
+In the future I'd want to source a more accurate crystal. CASIO wrist watches have a rating of about 11.5ppm, so that would be my target for the next upgrade.
+
+### 2. Brightness changes depending on segments shown
+On very low PWM brightness levels, all of the LEDs (segments and colons) appear to change depending on how many segments are lit.
+This is especially apparent when transitioning to 0 -> 1 -> 2. 
