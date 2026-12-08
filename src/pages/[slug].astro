@@ -1,0 +1,13 @@
+---
+import Home from './index.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  const featuredIds = ['digital-clock/digital-clock', 'micromouse/micromouse', 'balance-bot/balance-bot', 'sumo-bot/sumo-bot'];
+  return projects.filter(project => featuredIds.includes(project.id))
+    .map(project => ({ params: { slug: project.id.split('/').pop() } }));
+}
+---
+
+<Home />

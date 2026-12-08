@@ -1,0 +1,11 @@
+---
+import Blog from '../blog.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map(post => ({ params: { slug: post.id.split('/').pop() } }));
+}
+---
+
+<Blog />

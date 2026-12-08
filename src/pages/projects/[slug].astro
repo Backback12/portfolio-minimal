@@ -1,0 +1,11 @@
+---
+import Projects from '../projects.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => data.visible);
+  return projects.map(project => ({ params: { slug: project.id.split('/').pop() } }));
+}
+---
+
+<Projects />

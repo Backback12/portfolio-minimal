@@ -29,6 +29,7 @@ const events = (await getCollection('events')).sort(
   <section class="section-wrapper">
     <h3 class="section-title">Some Projects</h3>
     <div class="projects-grid">
+      {/* To use /projects/<filename> instead, change the prop below to: basePath="/projects" */}
       {featuredProjects.map(async (project) => {
         const { Content } = await render(project);
         return (
@@ -37,6 +38,7 @@ const events = (await getCollection('events')).sort(
             date={project.data.date} 
             image={project.data.image}
             id={`home-${project.id}`}
+            basePath="/"
           >
             <Content />
           </ProjectCard>

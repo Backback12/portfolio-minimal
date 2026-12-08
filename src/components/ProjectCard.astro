@@ -2,14 +2,9 @@
 import { Image } from 'astro:assets';
 import defaultImage from '/public/images/no-image.png';
 
-const { title, date, image, id } = Astro.props;
+const { title, date, image, id, basePath = '/projects' } = Astro.props;
 const modalId = `modal-${id}`;
-
-const openModal = (id: string) => `
-  const dialog = document.getElementById('${id}');
-  dialog.showModal();
-  document.documentElement.classList.add('modal-open');
-`;
+const cardPath = `${basePath.replace(/\/$/, '')}/${encodeURIComponent(id.split('/').pop())}`;
 
 const closeModal = (id: string) => `
   const dialog = document.getElementById('${id}');
@@ -19,7 +14,7 @@ const closeModal = (id: string) => `
 ---
 
 
-<button onclick={openModal(modalId)} class="project-card">
+<button data-card-modal={modalId} class="project-card">
   <div class="card-image-container">
      <Image
         src={image ?? defaultImage}
@@ -33,7 +28,7 @@ const closeModal = (id: string) => `
   </div>
 </button>
 
-<dialog id={modalId} class="project-modal" onclose={`document.documentElement.classList.remove('modal-open')`}>
+<dialog id={modalId} data-card-path={cardPath} class="project-modal" onclose={`document.documentElement.classList.remove('modal-open')`}>
   <div class="modal-inner">
     <button onclick={closeModal(modalId)} class="modal-close-btn" aria-label="Close project">✕</button>
     
@@ -47,6 +42,10 @@ const closeModal = (id: string) => `
     </div>
   </div>
 </dialog>
+
+<script>
+  import '../scripts/card-navigation';
+</script>
 
 <style>
 @reference "../styles/global.css";
