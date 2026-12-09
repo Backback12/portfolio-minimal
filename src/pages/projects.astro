@@ -1,126 +1,216 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
+import defaultImage from '/public/images/no-image.png';
 
-const projectsSource = await getCollection('projects');
-
-const projects = projectsSource.sort((a, b) => {
+const projects = await getCollection('projects', ({ data }) => data.visible);
+projects.sort((a, b) => {
   const dateA = a.data.sortDate ? new Date(a.data.sortDate).getTime() : 0;
   const dateB = b.data.sortDate ? new Date(b.data.sortDate).getTime() : 0;
   return dateB - dateA;
 });
+const projectPath = (id: string) => `/projects/${encodeURIComponent(id.split('/').pop()!)}`;
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+const selected = projects.find(project => projectPath(project.id) === currentPath) ?? projects[0];
 ---
 
-<Layout title="All Projects">
-  <div class="page-header">
-    <h1 class="page-title">Projects</h1>
-    <p class="page-subtitle">A collection of some projects I worked on</p>
-    
-    <div class="sort-container">
-      <label for="sort-select" class="font-bold text-sm uppercase tracking-wider">Sort by:</label>
-      <select id="sort-select" class="sort-dropdown">
-        <option value="date-desc">Newest First</option>
-        <option value="date-asc">Oldest First</option>
-        <option value="title-asc">Title (A-Z)</option>
-        <option value="title-desc">Title (Z-A)</option>
-      </select>
+<Layout title="All Projects" fullWidth>
+  <div class="projects-page">
+    <div class="page-header">
+      <h1 class="page-title">Projects</h1>
+      <p class="page-subtitle">A collection of some projects I worked on</p>
     </div>
-  </div>
 
-  <div class="projects-grid" id="project-grid">
-    {projects.filter(project => project.data.visible).map(async (project) => {
-      const { Content } = await render(project);
-      
-      return (
-        <div 
-          class="project-wrapper" 
-          data-title={project.data.title.toLowerCase()} 
-          data-date={project.data.sortDate ? new Date(project.data.sortDate).getTime() : 0}
-        >
-          <ProjectCard 
-            title={project.data.title} 
-            date={project.data.date} 
-            image={project.data.image}
-            id={project.id} 
-          >
-            <Content />
-          </ProjectCard>
-        </div>
-      );
-    })}
+    <div class="project-browser">
+      <nav class="project-list" aria-label="Projects">
+        {projects.map(project => (
+          <a href={projectPath(project.id)} aria-current={project === selected ? 'page' : undefined}>
+            <Image src={project.data.image ?? defaultImage} alt="" class="project-thumbnail" />
+            <span class="project-card-label">
+              <span class="project-date">{project.data.date}</span>
+              {project.data.title}
+            </span>
+          </a>
+        ))}
+      </nav>
+
+      <section class="project-content" aria-label="Project content" tabindex="0">
+        {projects.map(async project => {
+          const { Content } = await render(project);
+          return (
+            <article data-project-path={projectPath(project.id)} hidden={project !== selected}>
+              <header class="project-header">
+                <p>{project.data.date}</p>
+                <h2>{project.data.title}</h2>
+              </header>
+              <div class="prose prose-black max-w-none text-left">
+                <Content />
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    </div>
   </div>
 </Layout>
 
 <style>
   @reference "../styles/global.css";
 
+  :global(body:has(.projects-page)) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  :global(body:has(.projects-page) > main),
+  :global(body:has(.projects-page) > main > div) {
+    flex: 1;
+    min-height: 0;
+  }
+
+  :global(body:has(.projects-page) > header) {
+    margin-bottom: 0;
+  }
+
+  :global(body:has(.projects-page) > footer) {
+    margin-top: 0;
+    padding-block: 0.75rem;
+  }
+
+  .projects-page {
+    @apply mx-auto grid h-full w-full max-w-content gap-3 px-4 py-3 sm:px-6;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
   .page-header {
-    @apply mb-12 text-center border-b-4 border-black pb-6 max-w-2xl mx-auto flex flex-col items-center;
+    @apply text-center;
   }
 
   .page-title {
-    @apply text-4xl font-black mb-4 uppercase tracking-tight;
+    @apply text-2xl sm:text-3xl font-black uppercase tracking-tight;
   }
 
   .page-subtitle {
-    @apply text-gray-700 font-bold mb-6;
+    @apply text-gray-700 font-bold;
   }
 
-  .sort-container {
-    @apply flex items-center space-x-3 bg-gray-50 border-2 border-black rounded-xl px-4 py-2;
+  .project-browser {
+    @apply grid min-h-0 text-left;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, min(9rem, 24dvh)) minmax(0, 1fr);
   }
 
-  .sort-dropdown {
-    @apply bg-transparent outline-none font-bold cursor-pointer text-black;
+  .project-list {
+    @apply flex min-h-0 min-w-0 items-start gap-3 overflow-auto p-2 border-1 border-black;
+    overscroll-behavior: contain;
   }
 
-  .projects-grid {
-    @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 w-full max-w-5xl mx-auto;
+  .project-list a {
+    @apply block w-32 shrink-0 overflow-hidden border-2 border-black bg-white font-bold motion-safe:transition-[translate,box-shadow];
+  }
+
+  .project-list a[aria-current="page"],
+  .project-list a:focus-visible {
+    @apply motion-safe:-translate-y-1 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  }
+
+  @media (hover: hover) {
+    .project-list a:hover {
+      @apply motion-safe:-translate-y-1 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+    }
+  }
+
+  .project-list a[aria-current="page"] {
+    @apply ring-2 ring-black;
+  }
+
+  .project-thumbnail {
+    @apply block h-12 w-full object-cover sm:h-16;
+  }
+
+  .project-card-label {
+    @apply block bg-white px-2 py-1 leading-tight;
+  }
+
+  .project-date {
+    @apply block text-xs text-gray-600;
+  }
+
+  .project-content {
+    @apply min-h-0 min-w-0 overflow-auto border-2 border-black bg-white p-4 sm:p-8;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+
+  .project-header {
+    @apply mb-6 border-b-2 border-black pb-4;
+  }
+
+  .project-header p {
+    @apply mb-2 text-xs font-bold uppercase tracking-widest text-gray-500;
+  }
+
+  .project-header h2 {
+    @apply text-3xl font-black;
+  }
+
+  @media (min-width: 768px) {
+    .project-browser {
+      grid-template-columns: minmax(0, 18.0rem) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .project-list {
+      flex-direction: column;
+    }
+
+    .project-list a {
+      width: 100%;
+    }
+
+    .project-thumbnail {
+      height: auto;
+      aspect-ratio: 25 / 11;
+    }
+
+    .project-card-label {
+      @apply px-3 py-2 text-lg;
+    }
   }
 </style>
 
 <script>
-  // This runs in the browser to handle the dynamic sorting
-  document.addEventListener('DOMContentLoaded', () => {
-    const select = document.getElementById('sort-select')!;
-    const grid = document.getElementById('project-grid')!;
-    // Store the original order so we can easily revert to "Default"
-    const originalOrder = Array.from(grid.children);
+  const list = document.querySelector('.project-list');
+  const links = Array.from(list?.querySelectorAll('a') ?? []);
+  const articles = document.querySelectorAll<HTMLElement>('[data-project-path]');
+  const content = document.querySelector('.project-content');
 
-    select.addEventListener('change', (e) => {
-      const sortBy = (e.target as HTMLSelectElement).value;
-      const items = Array.from(grid.children) as HTMLElement[];
+  function showProject() {
+    const path = window.location.pathname.replace(/\/$/, '');
+    const selected = links.find(link => link.pathname === path) ?? links[0];
+    links.forEach(link => {
+      if (link === selected) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    articles.forEach(article => {
+      article.hidden = article.dataset.projectPath !== selected?.pathname;
+    });
+    content?.scrollTo(0, 0);
+  }
 
-      // if (sortBy === 'default') {
-      //   originalOrder.forEach(item => grid.appendChild(item));
-      //   return;
-      // }
+  links.forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-      items.sort((a, b) => {
-        const titleA = a.dataset.title || '';
-        const titleB = b.dataset.title || '';
-        const dateA = parseInt(a.dataset.date || '0');
-        const dateB = parseInt(b.dataset.date || '0');
-        const orderA = parseInt(a.dataset.order || '999');
-        const orderB = parseInt(b.dataset.order || '999');
-
-        switch (sortBy) {
-          case 'title-asc':
-            return titleA.localeCompare(titleB);
-          case 'title-desc':
-            return titleB.localeCompare(titleA);
-          case 'date-asc':
-            return dateA - dateB;
-          case 'date-desc':
-          case 'default':
-          default:
-            return dateB - dateA;
-            // return orderB - orderA;
-        }
-      });
-      
-      items.forEach(item => grid.appendChild(item));
+      event.preventDefault();
+      if (window.location.pathname !== link.pathname) {
+        window.history.pushState(null, '', link.href);
+      }
+      showProject();
     });
   });
+
+  window.addEventListener('popstate', showProject);
 </script>

@@ -1,12 +1,4 @@
 ---
-// interface Props {
-//   title: string;
-//   date: string;
-//   location: string;
-//   image: string;
-//   description: string;
-// }
-
 import { Image } from 'astro:assets';
 import defaultImage from '/public/images/no-image.png';
 
@@ -15,19 +7,14 @@ const { title, date, location, image, description } = Astro.props;
 
 <div class="gallery-card">
   <div class="image-container">
-    <!-- <img src={image} alt={title} loading="lazy" /> -->
-    <!-- <img src={image} class="w-full h-full object-cover" loading="lazy" /> -->
     <Image
         src={image ?? defaultImage}
         alt={title}
         class="w-full h-full object-cover"
+        loading="lazy"
       />
   </div>
   <div class="card-content">
-    <!-- <div class="meta-row">
-      <span class="meta-tag">{date}</span>
-      <span class="meta-tag">{location}</span>
-    </div> -->
     <h3 class="card-title">{title}</h3>
     <p class="card-description">{description}</p>
   </div>
@@ -38,7 +25,7 @@ const { title, date, location, image, description } = Astro.props;
 
   .gallery-card {
     @apply block w-full border-2 
-    border-gray-400
+    border-black
     overflow-hidden 
     hover:-translate-y-1 
     hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] 
@@ -46,7 +33,7 @@ const { title, date, location, image, description } = Astro.props;
   }
 
   .image-container {
-    @apply h-48 border-b-2 border-black bg-gray-50 flex items-center justify-center overflow-hidden;
+    @apply h-64 border-b-2 border-black bg-gray-50 flex items-center justify-center overflow-hidden;
   }
 
   .image-container img {

@@ -1,12 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import EventCard from '../components/EventCard.astro';
-import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import defaultImage from '/public/images/no-image.png';
 
 const allProjects = await getCollection('projects');
 
-const featuredProjectIds = ['digital-clock/digital-clock', 'micromouse/micromouse', 'balance-bot/balance-bot', 'sumo-bot/sumo-bot'];
+const featuredProjectIds = [
+  'digital-clock/digital-clock', 
+  'micromouse/micromouse', 
+  'balance-bot/balance-bot', 
+  'sumo-bot/sumo-bot'
+];
 
 const featuredProjects = allProjects.filter(project => 
   featuredProjectIds.includes(project.id)
@@ -29,27 +35,21 @@ const events = (await getCollection('events')).sort(
   <section class="section-wrapper">
     <h3 class="section-title">Some Projects</h3>
     <div class="projects-grid">
-      {/* To use /projects/<filename> instead, change the prop below to: basePath="/projects" */}
-      {featuredProjects.map(async (project) => {
-        const { Content } = await render(project);
-        return (
-          <ProjectCard 
-            title={project.data.title} 
-            date={project.data.date} 
-            image={project.data.image}
-            id={`home-${project.id}`}
-            basePath="/"
-          >
-            <Content />
-          </ProjectCard>
-        );
-      })}
+      {featuredProjects.map(project => (
+        <a class="project-link" href={`/projects/${encodeURIComponent(project.id.split('/').pop()!)}`}>
+          <Image src={project.data.image ?? defaultImage} alt="" class="project-thumbnail" />
+          <div class="project-label">
+            <p class="project-date">{project.data.date}</p>
+            <h4>{project.data.title}</h4>
+          </div>
+        </a>
+      ))}
     </div>
   </section>
 
   <section class="awards-wrapper">
     <h3 class="section-title">Competitions & Events</h3>
-    <div class="w-full max-w-3xl mx-auto flex flex-col max-h-[400px] overflow-y-auto bg-white border border-black p-1">
+    <div class="w-full max-w-5xl mx-auto flex flex-col max-h-[400px] overflow-y-auto bg-white border border-black p-1">
       {events.map((event) => (
         <EventCard
           event={event.data.event}
@@ -84,7 +84,7 @@ const events = (await getCollection('events')).sort(
 
 /* Section Classes */
 .section-wrapper {
-  @apply mb-16 w-full max-w-4xl mx-auto;
+  @apply mb-16 w-full max-w-content mx-auto;
 }
 
 .section-title {
@@ -96,8 +96,24 @@ const events = (await getCollection('events')).sort(
   @apply grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8;
 }
 
+.project-link {
+  @apply block overflow-hidden border-2 border-black bg-white transition-all hover:-translate-y-1 hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+}
+
+.project-thumbnail {
+  @apply block h-48 w-full border-b-2 border-black object-cover;
+}
+
+.project-label {
+  @apply min-h-24 p-2 text-lg font-black sm:p-3 sm:text-xl;
+}
+
+.project-date {
+  @apply mb-2 text-xs font-bold uppercase tracking-widest;
+}
+
 .awards-wrapper {
-  @apply flex flex-col items-center w-full max-w-3xl mx-auto;
+  @apply flex flex-col items-center w-full max-w-content mx-auto;
 }
 
 .award-item {
