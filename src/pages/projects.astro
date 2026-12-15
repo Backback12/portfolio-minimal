@@ -80,7 +80,7 @@ const selected = projects.find(project => projectPath(project.id) === currentPat
   }
 
   .projects-page {
-    @apply mx-auto grid h-full w-full max-w-content gap-3 px-4 py-3 sm:px-6;
+    @apply mx-auto grid h-full w-full max-w-7xl gap-2 px-3 py-2 sm:px-4;
     grid-template-rows: auto minmax(0, 1fr);
   }
 
@@ -97,13 +97,14 @@ const selected = projects.find(project => projectPath(project.id) === currentPat
   }
 
   .project-browser {
-    @apply grid min-h-0 text-left;
+    @apply grid min-h-0 border-2 border-edge text-left;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, min(9rem, 24dvh)) minmax(0, 1fr);
   }
 
   .project-list {
-    @apply flex min-h-0 min-w-0 items-start gap-3 overflow-auto p-2 border-1 border-edge;
+    @apply flex min-h-0 min-w-0 items-start overflow-auto border-b border-edge bg-surface px-3 py-5;
+    gap: calc(0.75rem + 1px);
     overscroll-behavior: contain;
   }
 
@@ -139,7 +140,7 @@ const selected = projects.find(project => projectPath(project.id) === currentPat
   }
 
   .project-content {
-    @apply min-h-0 min-w-0 overflow-auto border-2 border-edge bg-surface p-4 sm:p-8;
+    @apply min-h-0 min-w-0 overflow-auto bg-surface p-4 sm:p-8;
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
   }
@@ -163,6 +164,7 @@ const selected = projects.find(project => projectPath(project.id) === currentPat
     }
 
     .project-list {
+      @apply border-r border-b-0;
       flex-direction: column;
     }
 
