@@ -33,11 +33,11 @@ const closeModal = (id: string) => `
     <button onclick={closeModal(modalId)} class="modal-close-btn" aria-label="Close project">✕</button>
     
     <div class="modal-header">
-      <div class="card-date text-gray-500">{date}</div>
+      <div class="card-date text-ink-muted">{date}</div>
       <h2 class="text-4xl font-black">{title}</h2>
     </div>
     
-    <div class="prose prose-black max-w-none text-left">
+    <div class="prose prose-palette max-w-none text-left">
       <slot /> 
     </div>
   </div>
@@ -60,15 +60,15 @@ const closeModal = (id: string) => `
 
 .project-card {
   @apply block w-full border-2 
-  border-black
+  border-edge
   overflow-hidden 
   hover:-translate-y-1 
-  hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] 
-  transition-all bg-white mb-6 text-left cursor-pointer;
+  hover:shadow-[4px_4px_0px_0px_var(--color-shadow)] 
+  transition-all bg-surface mb-6 text-left cursor-pointer;
 }
 
 .card-image-container {
-  @apply h-48 border-b-2 border-black bg-gray-50 flex items-center justify-center overflow-hidden;
+  @apply h-48 border-b-2 border-edge bg-surface-soft flex items-center justify-center overflow-hidden;
 }
 
 .card-content {
@@ -86,11 +86,11 @@ const closeModal = (id: string) => `
 }
 
 .project-modal {
-  @apply backdrop:bg-black/60 backdrop:backdrop-blur-sm p-0 rounded-2xl 
-  border-2 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] 
+  @apply text-ink backdrop:bg-overlay backdrop:backdrop-blur-sm p-0 rounded-2xl 
+  border-2 border-edge shadow-[8px_8px_0px_0px_var(--color-shadow)] 
   w-[calc(100%-2rem)] max-w-5xl mx-auto 
   top-1/2 -translate-y-1/2 
-  m-0 bg-white outline-none;
+  m-0 bg-surface outline-none;
 
   opacity: 0;
   transition: opacity 150ms ease;
@@ -124,10 +124,10 @@ const closeModal = (id: string) => `
 }
 
 .modal-close-btn {
-  @apply absolute top-4 right-4 w-10 h-10 flex items-center justify-center border-2 border-black rounded-full hover:bg-gray-100 font-bold text-xl cursor-pointer bg-white;
+  @apply absolute top-4 right-4 w-10 h-10 flex items-center justify-center border-2 border-edge rounded-full hover:bg-surface-hover font-bold text-xl cursor-pointer bg-surface;
 }
 
 .modal-header {
-  @apply mb-8 border-b-2 border-black pb-6 text-center mt-4;
+  @apply mb-8 border-b-2 border-edge pb-6 text-center mt-4;
 }
 </style>

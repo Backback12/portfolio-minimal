@@ -1,6 +1,83 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/*
+@theme static {
+  --color-ink: #000000ff;
+  --color-ink-strong: #101828ff;
+  --color-ink-secondary: #364153ff;
+  --color-ink-subtle: #4a5565ff;
+  --color-ink-muted: #6a7282ff;
+  --color-accent: #155dfcff;
+
+  --color-surface: #ffffffff;
+  --color-surface-soft: #f9fafbff;
+  --color-surface-hover: #f3f4f6ff;
+  --color-grid: #f3f1eeff;
+
+  --color-edge: var(--color-ink);
+  --color-edge-muted: #99a1afff;
+  --color-edge-light: #d1d5dcff;
+  --color-shadow: var(--color-ink);
+  --color-overlay: #00000099;
+  --color-overlay-light: #0000004d;
+
+  --color-prose-light: #e5e7ebff;
+  --color-prose-keyboard-shadow: #1018281a;
+  --color-code-surface: #1e2939ff;
+  --color-status-red: #e7000bff;
+  --color-status-yellow: #d08700ff;
+}
+*/
+
+@theme static {
+  --color-ink: #C0C0C0ff;
+  --color-ink-strong: #4c70b8ff;
+  --color-ink-secondary: #8494aeff;
+  --color-ink-subtle: #6c7c93ff;
+  --color-ink-muted: #6a7282ff;
+  --color-accent: #155dfcff;
+
+  --color-surface: #101010ff;
+  --color-surface-soft: #f9fafbff;
+  --color-surface-hover: #f3f4f6ff;
+  --color-grid: #202020ff;
+
+  --color-edge: var(--color-ink);
+  --color-edge-muted: #99a1afff;
+  --color-edge-light: #d1d5dcff;
+  --color-shadow: var(--color-ink);
+  --color-overlay: #00000099;
+  --color-overlay-light: #0000004d;
+
+  --color-prose-light: #e5e7ebff;
+  --color-prose-keyboard-shadow: #1018281a;
+  --color-code-surface: #1e2939ff;
+  --color-status-red: #e7000bff;
+  --color-status-yellow: #d08700ff;
+}
+
+@utility prose-palette {
+  --tw-prose-body: var(--color-ink-secondary);
+  --tw-prose-headings: var(--color-ink-strong);
+  --tw-prose-lead: var(--color-ink-subtle);
+  --tw-prose-links: var(--color-ink-strong);
+  --tw-prose-bold: var(--color-ink-strong);
+  --tw-prose-counters: var(--color-ink-muted);
+  --tw-prose-bullets: var(--color-edge-light);
+  --tw-prose-hr: var(--color-prose-light);
+  --tw-prose-quotes: var(--color-ink-strong);
+  --tw-prose-quote-borders: var(--color-prose-light);
+  --tw-prose-captions: var(--color-ink-muted);
+  --tw-prose-kbd: var(--color-ink-strong);
+  --tw-prose-kbd-shadows: var(--color-prose-keyboard-shadow);
+  --tw-prose-code: var(--color-ink-strong);
+  --tw-prose-pre-code: var(--color-prose-light);
+  --tw-prose-pre-bg: var(--color-code-surface);
+  --tw-prose-th-borders: var(--color-edge-light);
+  --tw-prose-td-borders: var(--color-prose-light);
+}
+
 @utility max-w-content {
   max-width: var(--container-6xl);
 }
@@ -24,13 +101,13 @@ html {
 }
 
 body {
-  background-color: #ffffff;
+  background-color: var(--color-surface);
 
-  color: #000000;
+  color: var(--color-ink);
 
   background-image:
-    linear-gradient(to right, #f3f1ee 1px, transparent 1px),
-    linear-gradient(to bottom, #f3f1ee 1px, transparent 1px);
+    linear-gradient(to right, var(--color-grid) 1px, #00000000 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, #00000000 1px);
 
   background-size: 3vh 3vh;
 
@@ -43,5 +120,5 @@ body {
 
 
 .section-title {
-  @apply text-2xl font-black mb-8 border-b-4 border-black pb-2 text-center w-full;
+  @apply text-2xl font-black mb-8 border-b-4 border-edge pb-2 text-center w-full;
 }

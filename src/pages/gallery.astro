@@ -37,7 +37,7 @@ const gallery = (await getCollection('gallery')).sort(
   @reference "../styles/global.css";
 
   .page-header {
-    @apply mb-12 text-center border-b-4 border-black pb-6 max-w-content mx-auto flex flex-col items-center;
+    @apply mb-12 text-center border-b-4 border-edge pb-6 max-w-content mx-auto flex flex-col items-center;
   }
 
   .page-title {
@@ -45,7 +45,7 @@ const gallery = (await getCollection('gallery')).sort(
   }
 
   .page-subtitle {
-    @apply text-gray-700 font-bold max-w-md;
+    @apply text-ink-secondary font-bold max-w-md;
   }
 
   .gallery-grid {

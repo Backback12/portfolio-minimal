@@ -268,7 +268,7 @@ function createHighlightUI() {
 
   overlay.className = `
     absolute inset-0
-    bg-black/30
+    bg-overlay-light
     opacity-0
     pointer-events-none
     transition-opacity
@@ -286,7 +286,7 @@ function createHighlightUI() {
     -translate-x-1/2
     text-2xl
     font-bold
-    text-black
+    text-ink
     opacity-0
     pointer-events-none
     transition-opacity
@@ -1019,7 +1019,7 @@ function showWebGLError() {
           3D Graphics Unavailable
         </h2>
 
-        <p class="text-gray-600">
+        <p class="text-ink-subtle">
           This device or browser does not support the graphics
           features required to run this simulation.
         </p>

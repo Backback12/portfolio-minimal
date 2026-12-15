@@ -44,7 +44,7 @@ const selected = projects.find(project => projectPath(project.id) === currentPat
                 <p>{project.data.date}</p>
                 <h2>{project.data.title}</h2>
               </header>
-              <div class="prose prose-black max-w-none text-left">
+              <div class="prose prose-palette max-w-none text-left">
                 <Content />
               </div>
             </article>
@@ -93,7 +93,7 @@ const selected = projects.find(project => projectPath(project.id) === currentPat
   }
 
   .page-subtitle {
-    @apply text-gray-700 font-bold;
+    @apply text-ink-secondary font-bold;
   }
 
   .project-browser {
@@ -103,27 +103,27 @@ const selected = projects.find(project => projectPath(project.id) === currentPat
   }
 
   .project-list {
-    @apply flex min-h-0 min-w-0 items-start gap-3 overflow-auto p-2 border-1 border-black;
+    @apply flex min-h-0 min-w-0 items-start gap-3 overflow-auto p-2 border-1 border-edge;
     overscroll-behavior: contain;
   }
 
   .project-list a {
-    @apply block w-32 shrink-0 overflow-hidden border-2 border-black bg-white font-bold motion-safe:transition-[translate,box-shadow];
+    @apply block w-32 shrink-0 overflow-hidden border-2 border-edge bg-surface font-bold motion-safe:transition-[translate,box-shadow];
   }
 
   .project-list a[aria-current="page"],
   .project-list a:focus-visible {
-    @apply motion-safe:-translate-y-1 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+    @apply motion-safe:-translate-y-1 shadow-[4px_4px_0px_0px_var(--color-shadow)];
   }
 
   @media (hover: hover) {
     .project-list a:hover {
-      @apply motion-safe:-translate-y-1 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+      @apply motion-safe:-translate-y-1 shadow-[4px_4px_0px_0px_var(--color-shadow)];
     }
   }
 
   .project-list a[aria-current="page"] {
-    @apply ring-2 ring-black;
+    @apply ring-2 ring-edge;
   }
 
   .project-thumbnail {
@@ -131,25 +131,25 @@ const selected = projects.find(project => projectPath(project.id) === currentPat
   }
 
   .project-card-label {
-    @apply block bg-white px-2 py-1 leading-tight;
+    @apply block bg-surface px-2 py-1 leading-tight;
   }
 
   .project-date {
-    @apply block text-xs text-gray-600;
+    @apply block text-xs text-ink-subtle;
   }
 
   .project-content {
-    @apply min-h-0 min-w-0 overflow-auto border-2 border-black bg-white p-4 sm:p-8;
+    @apply min-h-0 min-w-0 overflow-auto border-2 border-edge bg-surface p-4 sm:p-8;
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
   }
 
   .project-header {
-    @apply mb-6 border-b-2 border-black pb-4;
+    @apply mb-6 border-b-2 border-edge pb-4;
   }
 
   .project-header p {
-    @apply mb-2 text-xs font-bold uppercase tracking-widest text-gray-500;
+    @apply mb-2 text-xs font-bold uppercase tracking-widest text-ink-muted;
   }
 
   .project-header h2 {

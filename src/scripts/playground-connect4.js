@@ -1412,9 +1412,9 @@
     statusElement.textContent = text;
     statusElement.classList.remove(
       'cursor-pointer',
-      'text-red-600',
-      'text-yellow-600',
-      'text-gray-700'
+      'text-status-red',
+      'text-status-yellow',
+      'text-ink-secondary'
     );
 
     if (gameOver) {
@@ -1422,11 +1422,11 @@
     }
 
     if (type === 'red') {
-      statusElement.classList.add('text-red-600');
+      statusElement.classList.add('text-status-red');
     } else if (type === 'yellow') {
-      statusElement.classList.add('text-yellow-600');
+      statusElement.classList.add('text-status-yellow');
     } else {
-      statusElement.classList.add('text-gray-700');
+      statusElement.classList.add('text-ink-secondary');
     }
   }
 

@@ -9,13 +9,13 @@ const { company, role, date, location, image, description } = Astro.props;
   
   <div class="text-left flex flex-col justify-start">
     <span class="font-black text-xl">{company}</span>
-    <span class="font-bold text-gray-700 mb-1">{role}</span>
+    <span class="font-bold text-ink-secondary mb-1">{role}</span>
     <span class="text-sm leading-relaxed mt-2">{description}</span>
   </div>
   
   <div class="sm:text-right flex flex-col flex-shrink-0 hidden sm:flex">
     <span class="font-bold uppercase tracking-wider text-sm">{date}</span>
-    {location && <span class="text-gray-500 text-sm font-medium mt-1">{location}</span>}
+    {location && <span class="text-ink-muted text-sm font-medium mt-1">{location}</span>}
   </div>
 
 </div>
@@ -25,11 +25,11 @@ const { company, role, date, location, image, description } = Astro.props;
 
 .cv-item {
   @apply grid grid-cols-[auto_1fr_auto] 
-  gap-4 sm:gap-6 w-full items-start text-black;
+  gap-4 sm:gap-6 w-full items-start text-ink;
 }
 
 .image-container {
-  @apply w-10 h-10 bg-gray-50 border-1 border-gray-400 
+  @apply w-10 h-10 bg-surface-soft border-1 border-edge-muted 
   flex items-center justify-center 
   overflow-hidden 
   flex-shrink-0
