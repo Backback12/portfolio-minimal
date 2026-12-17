@@ -14,7 +14,7 @@ import pcb_front from './pcb_front.png';
 import act_progress from './act_progress.png';
 import act_working from './act_working.png';
 import act_off from './act_off.png';
-
+import systems_diagram from './systems-diagram.png';
 
 <Image src={act_off} alt="Actual PCB" class="mx-auto" />
 <Image src={kicad_pcb} alt="CAD of PCB" class="mx-auto max-w-[60%]" />
@@ -36,23 +36,25 @@ No microcontrollers or firmware. Made with KiCad.
 
 # Circuit Design
 
+<Image src={systems_diagram} alt="Systems Diagram" class="mx-auto w-[80%]" />
+
 ### 7-Segment Display
 Each display is powered by a **SN74LS247N** with a common annode 7 segment display with an array of resistors between each segment.
 <Image src={sch_display} alt="Display schematic for a single digit" class="mx-auto w-[60%]" />
 
-### 1Hz Clock
+### Clock Signal
 The clock was designed using a **CD4060BE** and a 32.768 crystal.
 The output only divided to 2Hz so an additional **CD4013BE** flip-flop was required to divide it into a 1Hz signal we can use for the clock.
 
 <Image src={sch_clock} alt="Clock Schematic" class="mx-auto w-[40%]" />
 
-### PWM
+### PWM Generator (Brightness)
 PWM control was added to control the brightness of the 7 segment displays as well as the clock's colon LEDs. 
 It is designed using a **TLC555N** driving a **2N7000** transistor for the common cathode of the LEDs.
 The **SN74LS247N** display drivers have a BI pin (Blanking Input) when pulled LOW it will turn off all the segments.
 We'll feed the PWM signal into these pins as well to control brightness.
 
-### Counter Logic
+### BCD Counters & Modulo Logic
 The counting circuit was designed using a **CD4518BE** BCD (Binary-Coded Decimal) counter. This means it goes from 0-9 and after 9 it resets back to 0.
 Not all digits need to go from 0-9:
  * Seconds Tens digit -> Need to reset after 0-5
@@ -75,6 +77,18 @@ Dig5_Q3 & Dig6_Q2 -> RESET
 ```
 Surprisingly, this is the only gate required to detect when dig5 and dig6 reach 24.
 
+
+
+### Time Set Logic
+We have three buttons to set the time: `SET`, `MIN`, and `HOUR`. A 4 Hz signal was extracted from the clock circuit. 
+I used this to hold the minute/hour button to advance the time faster.
+
+* Holding `SET` will RESET the seconds digits to 00.
+* Holding `SET` and `MIN` will inject the 4 Hz signal into the minute BCD, which advances 1 minute at 4 Hz.
+* Holding `SET` and `HOUR` will inject the 4 Hz signal into the hour BCD, which advances 1 hour at 4 Hz.
+
+This time set logic was implemented with logical AND and OR ICs.
+
 # Results
 The clock completely works! With some improvements to be made.
 <Image src={act_progress} alt="Progress of PCB" class="mx-auto max-w-[60%]" />
@@ -88,6 +102,10 @@ This sounds really good until you count how many oscillations are required in a 
 
 In the future I'd want to source a more accurate crystal. CASIO wrist watches have a rating of about 11.5ppm, so that would be my target for the next upgrade.
 
+[2026-12-16] Need to test against a clock connected to the internet. This test did not take into account that the CASIO watch has tolerance too.
+
 ### 2. Brightness changes depending on segments shown
 On very low PWM brightness levels, all of the LEDs (segments and colons) appear to change depending on how many segments are lit.
 This is especially apparent when transitioning to 0 -> 1 -> 2. 
+
+[2026-12-16] Added a 100uF capacitor at the power supply connector to steady the voltage and it has appeared to mitigate this effect.
